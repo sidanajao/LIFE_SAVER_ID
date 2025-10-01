@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <!-- Shield shape -->
+  <path d="M96 20 L160 40 L160 120 Q160 140 140 150 L96 170 L52 150 Q32 140 32 120 L32 40 Z" fill="#d32f2f" stroke="#ffffff" stroke-width="4"/>
+  <!-- Cross -->
+  <path d="M96 50 L96 140 M70 75 L122 75" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+</svg>

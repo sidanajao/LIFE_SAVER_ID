@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Emergency information card for quick access in critical situations">
+  <meta name="theme-color" content="#d32f2f">
+  <title>LifeSaver ID</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="/assets/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Emergency Card Screen (Default View) -->
+  <div id="emergency-card" class="screen active" role="main" aria-labelledby="card-title">
+    <header class="card-header">
+      <h1 id="card-title">LifeSaver ID</h1>
+      <button id="settings-btn" class="icon-btn" aria-label="Open Settings">⚙️</button>
+    </header>
+
+    <div class="card-content">
+      <div class="user-info">
+        <div class="info-row">
+          <span class="icon">👤</span>
+          <span id="display-name" class="info-text">Name not set</span>
+        </div>
+        <div class="info-row">
+          <span class="icon">🩸</span>
+          <span id="display-blood-type" class="info-text">Blood type not set</span>
+        </div>
+        <div class="info-row">
+          <span class="icon">⚠️</span>
+          <div id="display-allergies" class="info-text allergies">No allergies listed</div>
+        </div>
+        <div class="info-row">
+          <span class="icon">💊</span>
+          <div id="display-medications" class="info-text medications">No medications listed</div>
+        </div>
+        <div class="info-row">
+          <span class="icon">🏥</span>
+          <div id="display-conditions" class="info-text conditions">No conditions listed</div>
+        </div>
+        <div class="info-row" id="organ-donor-row">
+          <span class="icon">❤️</span>
+          <span id="display-organ-donor" class="info-text">Not an organ donor</span>
+        </div>
+        <div class="info-row" id="emergency-instructions-row">
+          <span class="icon">🚑</span>
+          <div id="display-emergency-instructions" class="info-text instructions">No emergency instructions</div>
+        </div>
+      </div>
+
+      <div class="contacts-section">
+        <h2>Emergency Contacts</h2>
+        <div id="contacts-list" class="contacts-list">
+          <!-- Contacts will be populated by JavaScript -->
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button id="call-primary-btn" class="primary-btn call-btn" disabled aria-label="Call primary contact">
+          📞 Call Primary
+        </button>
+        <button id="call-all-btn" class="secondary-btn call-btn" disabled aria-label="Call all contacts">
+          📞 Call All
+        </button>
+        <button id="sos-btn" class="emergency-btn" aria-label="Activate SOS alarm">
+          🚨 SOS
+        </button>
+        <button id="flashlight-btn" class="utility-btn" aria-label="Toggle flashlight">
+          🔦 Flashlight
+        </button>
+        <button id="location-btn" class="utility-btn" aria-label="Share location">
+          📍 Share Location
+        </button>
+        <button id="qr-btn" class="utility-btn" aria-label="Generate QR code">
+          📱 QR Code
+        </button>
+      </div>
+
+      <div class="edit-link">
+        <button id="edit-btn" class="link-btn" aria-label="Edit your information">Edit Information</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit/Setup Screen -->
+  <div id="edit-screen" class="screen" role="main" aria-labelledby="edit-title">
+    <header class="edit-header">
+      <button id="back-to-card-btn" class="back-btn" aria-label="Back to emergency card">← Back</button>
+      <h1 id="edit-title">Edit Information</h1>
+      <button id="save-btn" class="primary-btn" aria-label="Save changes">Save</button>
+    </header>
+
+    <form id="edit-form" class="edit-form">
+      <div class="form-group">
+        <label for="name-input">Full Name</label>
+        <input type="text" id="name-input" placeholder="Enter your full name" aria-describedby="name-help">
+        <small id="name-help" class="form-help">Your full legal name</small>
+      </div>
+
+      <div class="form-group">
+        <label for="blood-type-select">Blood Type</label>
+        <select id="blood-type-select" aria-describedby="blood-help">
+          <option value="">Select blood type</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+        </select>
+        <small id="blood-help" class="form-help">Your blood type for medical emergencies</small>
+      </div>
+
+      <div class="form-group">
+        <label for="allergies-textarea">Allergies</label>
+        <textarea id="allergies-textarea" rows="3" placeholder="List any allergies or medical conditions" aria-describedby="allergies-help"></textarea>
+        <small id="allergies-help" class="form-help">Include medications, foods, or other allergies</small>
+      </div>
+
+      <div class="form-group">
+        <label for="medications-textarea">Current Medications</label>
+        <textarea id="medications-textarea" rows="3" placeholder="List current medications and dosages" aria-describedby="medications-help"></textarea>
+        <small id="medications-help" class="form-help">Include prescription and over-the-counter medications</small>
+      </div>
+
+      <div class="form-group">
+        <label for="conditions-textarea">Medical Conditions</label>
+        <textarea id="conditions-textarea" rows="3" placeholder="List chronic conditions or important medical history" aria-describedby="conditions-help"></textarea>
+        <small id="conditions-help" class="form-help">Include conditions like diabetes, asthma, heart conditions, etc.</small>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="organ-donor-checkbox">
+          <span class="checkmark"></span>
+          I am an organ donor
+        </label>
+        <small class="form-help">Check if you are registered as an organ donor</small>
+      </div>
+
+      <div class="form-group">
+        <label for="emergency-instructions-textarea">Emergency Instructions</label>
+        <div class="instruction-templates">
+          <label>Quick templates:</label>
+          <select id="instruction-template-select">
+            <option value="">Select a template...</option>
+            <option value="Do not give epinephrine - allergic reaction">Allergic to epinephrine</option>
+            <option value="Contact family before major decisions">Contact family first</option>
+            <option value="DNR - Do Not Resuscitate">DNR (Do Not Resuscitate)</option>
+            <option value="No blood transfusions">No blood transfusions</option>
+            <option value="Diabetic - check blood sugar">Diabetic monitoring needed</option>
+            <option value="Asthma - use specific inhaler">Asthma - specific inhaler required</option>
+          </select>
+        </div>
+        <textarea id="emergency-instructions-textarea" rows="4" placeholder="Special instructions for emergency responders (e.g., 'Do not give epinephrine', 'Contact family first', etc.)" aria-describedby="emergency-help"></textarea>
+        <small id="emergency-help" class="form-help">Any special instructions for medical professionals in an emergency</small>
+      </div>
+
+      <div class="form-group">
+        <label>Emergency Contacts (up to 3)</label>
+        <div id="contacts-editor" class="contacts-editor">
+          <!-- Contact inputs will be populated by JavaScript -->
+        </div>
+        <button type="button" id="add-contact-btn" class="secondary-btn" aria-label="Add another contact">Add Contact</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Settings/About Modal -->
+  <div id="settings-modal" class="modal" role="dialog" aria-labelledby="settings-title" aria-hidden="true">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="close-settings-btn" class="close-btn" aria-label="Close settings">×</button>
+      </header>
+
+      <div class="modal-body">
+        <section class="settings-section">
+          <h3>Features</h3>
+          <div class="setting-item">
+            <label for="sos-autocall-toggle" class="toggle-label">
+              <input type="checkbox" id="sos-autocall-toggle">
+              <span class="toggle-slider"></span>
+              SOS Auto-Call
+            </label>
+            <p class="setting-desc">Automatically call primary contact after SOS activation (requires consent)</p>
+          </div>
+          <div class="setting-item">
+            <label for="flashlight-toggle" class="toggle-label">
+              <input type="checkbox" id="flashlight-toggle">
+              <span class="toggle-slider"></span>
+              Enable Flashlight
+            </label>
+            <p class="setting-desc">Allow flashlight control (requires camera permission)</p>
+          </div>
+          <div class="setting-item">
+            <label for="shake-open-toggle" class="toggle-label">
+              <input type="checkbox" id="shake-open-toggle">
+              <span class="toggle-slider"></span>
+              Shake to Open Card
+            </label>
+            <p class="setting-desc">Shake device to show emergency card</p>
+          </div>
+          <div class="setting-item">
+            <label for="shake-flashlight-toggle" class="toggle-label">
+              <input type="checkbox" id="shake-flashlight-toggle">
+              <span class="toggle-slider"></span>
+              Shake to Toggle Flashlight
+            </label>
+            <p class="setting-desc">Shake device to toggle flashlight</p>
+          </div>
+          <div class="setting-item">
+            <label for="shake-sos-toggle" class="toggle-label">
+              <input type="checkbox" id="shake-sos-toggle">
+              <span class="toggle-slider"></span>
+              Shake to Trigger SOS
+            </label>
+            <p class="setting-desc">Shake device to activate SOS (use with caution)</p>
+          </div>
+          <div class="setting-item">
+            <label for="sos-audio-toggle" class="toggle-label">
+              <input type="checkbox" id="sos-audio-toggle" checked>
+              <span class="toggle-slider"></span>
+              SOS Audio Alert
+            </label>
+            <p class="setting-desc">Play loud alarm sound when SOS is activated</p>
+          </div>
+          <div class="setting-item">
+            <label for="dark-mode-toggle" class="toggle-label">
+              <input type="checkbox" id="dark-mode-toggle">
+              <span class="toggle-slider"></span>
+              Dark Mode
+            </label>
+            <p class="setting-desc">Use dark theme for better visibility in low light</p>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>SOS Settings</h3>
+          <div class="form-group">
+            <label for="sos-delay-input">Auto-Call Delay (seconds)</label>
+            <input type="number" id="sos-delay-input" min="1" max="30" value="5">
+          </div>
+          <div class="form-group">
+            <label for="fallback-number-input">Fallback Emergency Number</label>
+            <input type="tel" id="fallback-number-input" placeholder="911" pattern="[0-9+\-\s\(\)]*">
+          </div>
+          <div class="form-group">
+            <label for="sos-sound-input">SOS Sound File</label>
+            <input type="file" id="sos-sound-input" accept="audio/*">
+            <small>Upload custom SOS sound (default: built-in alarm)</small>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Data Management</h3>
+          <div class="data-buttons">
+            <button id="export-btn" class="secondary-btn" aria-label="Export data as JSON">Export Data</button>
+            <button id="import-btn" class="secondary-btn" aria-label="Import data from JSON">Import Data</button>
+            <input type="file" id="import-file-input" accept=".json" style="display: none;">
+          </div>
+          <p class="privacy-notice">All data is stored locally on this device only. No data leaves this device unless you explicitly export it.</p>
+        </section>
+
+        <section class="settings-section">
+          <h3>About</h3>
+          <p><strong>LifeSaver ID</strong> - Emergency information card</p>
+          <p>Version 1.0.0</p>
+          <p>Developer: Sid Anajao</p>
+          <p class="disclaimer">This app is a convenience tool — in life-threatening emergencies call your local emergency number immediately.</p>
+          <div class="limitations">
+            <h4>Browser Limitations</h4>
+            <ul>
+              <li>Power button detection: Not possible in web apps</li>
+              <li>Lock-screen shortcuts: Install PWA to home screen for fastest access</li>
+              <li>Flashlight: Only on some mobile browsers via camera API</li>
+              <li>Auto-calls: Web apps cannot place silent calls; tel: opens dialer</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOS Loading Screen -->
+  <div id="sos-loading" class="sos-loading" role="dialog" aria-labelledby="sos-loading-title" aria-hidden="true">
+    <div class="sos-loading-content">
+      <h3 id="sos-loading-title">Activating SOS Alarm</h3>
+      <div class="loading-spinner"></div>
+      <p>Preparing emergency alert...</p>
+      <button id="cancel-sos-btn" class="secondary-btn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- PWA Install Prompt -->
+  <div id="install-prompt" class="install-prompt" role="dialog" aria-labelledby="install-title" aria-hidden="true">
+    <div class="install-content">
+      <h3 id="install-title">Install LifeSaver ID</h3>
+      <p>Add to your home screen for fastest access to your emergency information.</p>
+      <div class="install-buttons">
+        <button id="install-btn" class="primary-btn">Install</button>
+        <button id="dismiss-install-btn" class="secondary-btn">Not Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qr-modal" class="modal" role="dialog" aria-labelledby="qr-title" aria-hidden="true">
+    <div class="modal-content qr-modal-content">
+      <header class="modal-header">
+        <h2 id="qr-title">Emergency Information QR Code</h2>
+        <button id="close-qr-btn" class="close-btn" aria-label="Close QR code">×</button>
+      </header>
+
+      <div class="modal-body">
+        <div id="qr-code-container" class="qr-code-container">
+          <!-- QR code will be generated here -->
+        </div>
+        <p class="qr-instructions">Scan this QR code to access emergency information. Contains: name, blood type, allergies, medications, conditions, and emergency contacts.</p>
+        <div class="qr-actions">
+          <button id="download-qr-btn" class="secondary-btn">Download QR Code</button>
+          <button id="share-qr-btn" class="secondary-btn">Share QR Code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
